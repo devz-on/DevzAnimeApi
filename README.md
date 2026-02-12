@@ -1,87 +1,75 @@
-## ⚠️ **Note: This Project Was Stopped By It's Creator**
+# DevzAnime API (HiAnime Migration)
 
-The **AnimeDexLite Project** has been discontinued. I have made this decision to avoid potential copyright claims in the future. As a result, all public domains and APIs hosted by me are now inactive.
+A legacy-compatible anime scraper API originally built for GogoAnime, now migrated to **HiAnime** scraping (inspired by [yahyaMomin/hianime-API](https://github.com/yahyaMomin/hianime-API)).
 
-The code for the website and API will remain accessible for anyone who wishes to experiment with it or make modifications. However, please be aware that there will be no further updates or releases from <a href=https://telegram.me/TechZBots_Support>Owner</a> side.
+> ⚠️ Educational use only. You are responsible for legal compliance with site terms and local laws.
 
-Thank you for your understanding and support during the project's active phase! 🙌🌟
+## What changed
 
-## ⚠️ **Note: This project will be continued by Devz**
+- Core scraping source moved from dead GogoAnime source to **HiAnime**.
+- Existing route usage is intentionally preserved as much as possible:
+  - `/search/{query}`
+  - `/anime/{id}`
+  - `/episode/{id}`
+  - `/download/{id}`
+  - `/recent/{page}`
+  - `/gogoPopular/{page}` (kept route name for backward compatibility)
+  - `/home`, `/recommendations/{query}`, `/upcoming/{page}`
+- Homepage documentation (root route `/`) updated to reflect migrated backend.
+- Deployment keeps **Cloudflare Workers** support and now includes **Vercel Edge** compatibility.
 
-The **AnimeDexApi Project** is being continued by <a href=https://github.com/devz-on>Devz</a>. it is being continued just for Educational purposes only. I Dev or original creator of this Project won't be responsible for any misuse of it for any type of Illigal or Unauthorised Purposes the User will be Responsible for it's use as this Project is just to understand how any website scrapper works.
+## Base behavior
 
-## ⚠️ Disclaimer: Educational Use Only
+Responses still use the same wrapper shape:
 
-The **DevzAnimeApi** project is developed purely for educational purposes. This project is intended to teach developers how to implement web scrapers, not for commercial or illegal use. The developer (Devz) **is not responsible** for any misuse of this project for unauthorized or illegal activities, such as violating copyright laws or scraping content from protected sources.
-
-By using this project, you agree that you are solely responsible for complying with all applicable laws, including but not limited to copyright, privacy, and terms of service of the websites you scrape. The creator strongly advises against using this project for scraping websites hosting copyrighted content without permission.
-
-## Features
-- **Anime API**: Provides data scraping from anime-related sources (e.g., Gogoanime, Anilist).
-- **Cloudflare Workers Deployment**: Easily deployable on Cloudflare for educational experiments.
-  
-> **Important**: This API is not designed for production use and should not be deployed publicly without ensuring full legal compliance with the relevant laws.
->
->  Documentation : https://api.bhoothihu.workers.dev
-
-### Project Links :
-
-<p>Telegram Support Group : <a href=https://telegram.me/TechZBots_Support>@TechZBots_Support</a>
-<p>AnimeDexLite Repository : <a href=https://github.com/TechShreyash/AnimeDexLite>TechShreyash/AnimeDexLite</a>
-<p>AnimeDex Api Original Repository : <a href=https://github.com/TechShreyash/AnimeDexApi>TechShreyash/AnimeDexApi</a>
-<p>DevzAnime Api Updated Repository : <a href=https://github.com/devz-on/DevzAnimeApi>Devz-ON/DevzAnimeApi</a>
-<p>AnimeDex Proxy Repository : <a href=https://github.com/TechShreyash/CloudflareWorker/tree/main/animedexproxy>TechShreyash/animedexproxy</a>
-<p>ThumbGen Api Repository : <a href=https://github.com/TechShreyash/ThumbApi>TechShreyash/ThumbApi</a>
-<p>Stats Api Repository : <a href=https://github.com/TechShreyash/StatsApi>TechShreyash/StatsApi</a>
-
-## Deploy To Cloudflare (Easy Way)
-
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/devz-on/DevzAnimeApi)
-
-### Deploy Tutorial
-
-https://github.com/TechShreyash/AnimeDexApi/assets/82265247/da97a941-4f46-42ec-beaf-3c7e1f31f0aa
-
-## Deploy To Cloudflare (Hard Way)
-
-- Install Wrangler CLI : https://developers.cloudflare.com/workers/wrangler/install-and-update/
-
-- Install Nodejs And Npm
-
-- Run Below Commands
-
-```bash
-npm install --save npm install cheerio
-npm install --save npm install crypto-js
+```json
+{
+  "results": {}
+}
 ```
 
-- Login To Your Account
+## Routes
+
+- `GET /home` → home payload (legacy keys preserved, powered by HiAnime home sections)
+- `GET /search/{query}?page=1` → search anime
+- `GET /anime/{id}` → anime details + episode identifiers
+- `GET /episode/{id}` → episode stream/server data
+- `GET /download/{id}` → compatibility alias for episode server links
+- `GET /recent/{page}` → recently updated anime
+- `GET /recommendations/{query}` → recommendations from HiAnime anime detail page
+- `GET /gogoPopular/{page}` → popular list (legacy route name)
+- `GET /upcoming/{page}` → top-upcoming list from HiAnime
+
+## Deploy: Cloudflare Workers (primary)
+
+1. Install deps:
 
 ```bash
-wrangler login
+npm install
 ```
 
-- Deploy To Workers
+2. Login & deploy:
 
 ```bash
-wrangler deploy
+npx wrangler login
+npx wrangler deploy
 ```
 
-## Updating Api
+## Deploy: Vercel Edge
 
-- Api will get updated automatically on every commit
-- To use latest version of animedexapi, create a fork and update it after it has been updated on main repo
+This repo now contains:
 
-> How To Sync A Fork : https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork
+- `api/index.js` (Edge wrapper)
+- `vercel.json` (routes all requests to edge handler)
 
-- Updates about api will be realeased at our [Telegram Channel](https://telegram.me/TechZBots)
+Deploy:
 
-## 🔔 Join For Latest Updates https://github.com/devz-on/DevzAnimeApi/blob/main/LICENSE
+```bash
+npm i -g vercel
+vercel
+```
 
-Stay informed about the latest updates by joining our channels / groups :
+## Notes
 
-[![Telegram Channel](https://img.shields.io/static/v1?label=Join&message=Telegram%20Channel&color=blueviolet&style=for-the-badge&logo=telegram&logoColor=violet)](https://telegram.me/TechZBots) [![Telegram Group](https://img.shields.io/static/v1?label=Join&message=Telegram%20Group&color=blueviolet&style=for-the-badge&logo=telegram&logoColor=violet)](https://telegram.me/TechZBots_Support)
-
-This project is licensed under the MIT License. Please review the terms of the license in the LICENSE file. The developer assumes no liability for any misuse of the code or violations of any legal agreements by users.
-
-For more details, check the [LICENSE](https://github.com/devz-on/DevzAnimeApi/blob/main/LICENSE) file.
+- This project is still scraper-based and may break if source markup changes.
+- If HiAnime changes internals, update `src/hianime.js` selectors/endpoints.
