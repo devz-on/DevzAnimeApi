@@ -5,8 +5,7 @@ import {
     getPopularAnime,
     getEpisode,
     GogoDLScrapper,
-    getGogoAuthKey,
-} from "./gogo";
+} from "./hianime";
 
 import {
     getAnilistTrending,
@@ -17,7 +16,6 @@ import {
 import { SaveError } from "./errorHandler";
 import { increaseViews } from "./statsHandler";
 
-let CACHE = {};
 let HOME_CACHE = {};
 let ANIME_CACHE = {};
 let SEARCH_CACHE = {};
@@ -225,29 +223,8 @@ export default {
                 await increaseViews(headers);
 
                 const query = url.split("/download/")[1];
-                const timeValue = CACHE["timeValue"];
-                const cookieValue = CACHE["cookieValue"];
 
-                let cookie = "";
-
-                if (timeValue != null && cookieValue != null) {
-                    const currentTimeInSeconds = Math.floor(Date.now() / 1000);
-                    const timeDiff = currentTimeInSeconds - timeValue;
-
-                    if (timeDiff > 10 * 60) {
-                        cookie = await getGogoAuthKey();
-                        CACHE.cookieValue = cookie;
-                    } else {
-                        cookie = cookieValue;
-                    }
-                } else {
-                    const currentTimeInSeconds = Math.floor(Date.now() / 1000);
-                    CACHE.timeValue = currentTimeInSeconds;
-                    cookie = await getGogoAuthKey();
-                    CACHE.cookieValue = cookie;
-                }
-
-                const data = await GogoDLScrapper(query, cookie);
+                const data = await GogoDLScrapper(query);
 
                 const json = JSON.stringify({ results: data });
                 return new Response(json, {
@@ -373,7 +350,7 @@ export default {
             }
 
             const text =
-                '<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1"name=viewport><title>DevzAnime API</title><style>body{font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:0;background-color:#f8f9fa;color:#495057;line-height:1.6}header{background-color:#343a40;color:#fff;text-align:center;padding:1.5em 0;margin-bottom:1em}h1{margin-bottom:.5em;font-size:2em;color:#17a2b8}p{color:#6c757d;margin-bottom:1.5em}code{background-color:#f3f4f7;padding:.2em .4em;border-radius:4px;font-family:"Courier New",Courier,monospace;color:#495057}.container{margin:1em;padding:1em;background-color:#fff;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,.1)}li,ul{list-style:none;padding:0;margin:0}li{margin-bottom:.5em}li code{background-color:#e5e7eb;color:#495057}a{color:#17a2b8;text-decoration:none}a:hover{text-decoration:underline}footer{background-color:#343a40;color:#fff;padding:1em 0;text-align:center}.sample-request{margin-top:1em}.toggle-response{cursor:pointer;color:#17a2b8;text-decoration:underline}.sample-response{display:none;margin-top:1em}pre{background-color:#f3f4f7;padding:1em;border-radius:4px;overflow-x:auto}</style><header><h1>API Dashboard</h1><p>The DevzAnime API provides access to a wide range of anime-related data.<p class=support>For support, visit our <a href=https://telegram.me/bhoothihu target=_blank>Telegram Support Channel</a>.</header><div class=container><h2>API Description:</h2><p>The DevzAnime API allows you to access various anime-related data, including search, anime details, episodes, downloads, recent releases, recommendations, popular anime, and upcoming releases. Data is scraped from gogoanime and anilist. <p> This script was originally created by <a href=https://telegram.me/TechZBots_Support target=_blank>TechShreyash</a> and all future updates will be provided by <a href=https://github.com/devz-on/DevzAnimeApi target=_blank>DEVZ</a></p></div><div class=container><h2>Routes:</h2><ul><li><code>/home</code> - Get trending anime from Anilist and popular anime from GogoAnime<li><code>/search/{query}</code> - Search for anime by name (query = anime name)<li><code>/anime/{id}</code> - Get details of a specific anime (id = gogoanime anime id)<li><code>/episode/{id}</code> - Get episode stream urls (id = gogoanime episode id)<li><code>/download/{id}</code> - Get episode download urls (id = gogoanime episode id)<li><code>/recent/{page}</code> - Get recent animes from gogoanime (page = 1,2,3...)<li><code>/recommendations/{query}</code> - Get recommendations of anime from anilist (id = anime name)<li><code>/gogoPopular/{page}</code> - Get popular animes from gogoanime (page = 1,2,3...)<li><code>/upcoming/{page}</code> - Get upcoming animes from anilist (page = 1,2,3...)</ul></div><div class=container><h2>Support and Contact:</h2><p>For support and questions, visit our <a href=https://telegram.me/bhoothihu target=_blank>Telegram Support Channel </a>.</div><footer><p>\xA9 2024 Devz API. All rights reserved.</footer>';
+                '<!doctype html><html lang=en><meta charset=UTF-8><meta content="width=device-width,initial-scale=1"name=viewport><title>DevzAnime API</title><style>body{font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:0;background-color:#f8f9fa;color:#495057;line-height:1.6}header{background-color:#343a40;color:#fff;text-align:center;padding:1.5em 0;margin-bottom:1em}h1{margin-bottom:.5em;font-size:2em;color:#17a2b8}p{color:#6c757d;margin-bottom:1.5em}code{background-color:#f3f4f7;padding:.2em .4em;border-radius:4px;font-family:"Courier New",Courier,monospace;color:#495057}.container{margin:1em;padding:1em;background-color:#fff;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,.1)}li,ul{list-style:none;padding:0;margin:0}li{margin-bottom:.5em}li code{background-color:#e5e7eb;color:#495057}a{color:#17a2b8;text-decoration:none}a:hover{text-decoration:underline}footer{background-color:#343a40;color:#fff;padding:1em 0;text-align:center}</style><header><h1>DevzAnime API (HiAnime Edition)</h1><p>Legacy-compatible anime API endpoints now powered by HiAnime + AniList scraping.</header><div class=container><h2>API Description:</h2><p>This API keeps the classic DevzAnimeApi route usage while migrating scraping to HiAnime for core anime data. AniList-backed endpoints such as recommendations and upcoming remain available.</div><div class=container><h2>Routes:</h2><ul><li><code>/home</code> - Trending anime + popular anime list<li><code>/search/{query}?page=1</code> - Search anime (legacy response wrapper)<li><code>/anime/{id}</code> - Anime details with episode ids for <code>/episode</code><li><code>/episode/{id}</code> - Episode streaming server links (HiAnime servers)<li><code>/download/{id}</code> - Mirrors episode server links for compatibility<li><code>/recent/{page}</code> - Recently updated anime<li><code>/recommendations/{query}</code> - AniList recommendations<li><code>/gogoPopular/{page}</code> - Popular anime list (kept route name for compatibility)<li><code>/upcoming/{page}</code> - AniList upcoming anime</ul></div><div class=container><h2>Deployment:</h2><p>Cloudflare Workers is still supported as the primary target. Vercel compatibility has been added via an Edge function wrapper.</p></div><footer><p>\xA9 2026 DevzAnime API</footer>';
 
             return new Response(text, {
                 headers: {
