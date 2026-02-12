@@ -24,6 +24,16 @@ function normalizeAnimeId(value = '') {
   return value.trim().replace(/^\/+/, '').replace(/^watch\//, '').replace(/^anime\//, '');
 }
 
+function decodeQueryValue(value = '') {
+  if (!value) return '';
+
+  try {
+    return decodeURIComponent(value);
+  } catch (e) {
+    return value;
+  }
+}
+
 function animeCardToLegacyObject($, el, imageSelector = '.film-poster .film-poster-img') {
   const anchor = $(el).find('.film-detail .film-name .dynamic-name');
   const href = anchor.attr('href') || '';
@@ -40,7 +50,8 @@ function animeCardToLegacyObject($, el, imageSelector = '.film-poster .film-post
 }
 
 async function getSearch(query, page = 1) {
-  const html = await fetchText(`/search?keyword=${encodeURIComponent(query)}&page=${page}`);
+  const decodedQuery = decodeQueryValue(query);
+  const html = await fetchText(`/search?keyword=${encodeURIComponent(decodedQuery)}&page=${page}`);
   const $ = cheerio.load(html);
 
   return $('.film_list-wrap .flw-item')
